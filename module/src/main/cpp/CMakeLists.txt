@@ -42,6 +42,7 @@ add_library(${MODULE_NAME}
         ImGui/imgui_tables.cpp
         ImGui/backends/imgui_impl_opengl3.cpp
         ImGui/backends/imgui_impl_android.cpp
+        ImGui/backends/imgui_impl_vulkan.cpp
         KittyMemory/KittyArm64.cpp
         KittyMemory/KittyMemory.cpp
         KittyMemory/KittyScanner.cpp
@@ -78,7 +79,8 @@ target_link_libraries(
         ${OPENGL_LIB}
         ${GLESV2_LIB}
         ${android}
-        ${egl}  )
+        ${egl}
+        vulkan)
 if (NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
     add_custom_command(TARGET ${MODULE_NAME} POST_BUILD
             COMMAND ${CMAKE_STRIP} --strip-all --remove-section=.comment "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/lib${MODULE_NAME}.so")

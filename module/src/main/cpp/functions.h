@@ -1,6 +1,20 @@
 #ifndef ZYCHEATS_SGUYS_FUNCTIONS_H
 #define ZYCHEATS_SGUYS_FUNCTIONS_H
 
+// =====================================================================
+// EXAMPLE game code (from the original template).
+//
+// All offsets below belong to ONE specific game/build (Stumble Guys).
+// They are ONLY applied when the detected package matches
+// kExampleIl2CppPackage (see il2cpp_thread in hook.cpp) — hooking these
+// offsets in any other Il2Cpp game crashes the app, which looks exactly
+// like "the menu never shows".
+//
+// If you adapt this template to your own game: put YOUR offsets here and
+// set kExampleIl2CppPackage to your game's package name.
+// =====================================================================
+static const char *kExampleIl2CppPackage = "com.scopely.stumbleguys";
+
 // here you can define variables for the patches
 bool addCurrency, freeItems, everythingUnlocked, showAllItems, addSkins;
 
@@ -41,8 +55,9 @@ void* (*old_ProductDefinition)(void *instance, monoString* id, monoString* store
 void* ProductDefinition(void *instance, monoString* id, monoString* storeSpecificId, int type, bool enabled, void* payouts) {
     if (instance != NULL) {
         LOGW("Called ProductDefinition! Here are the parameters:");
-        LOGW("id: %s", id->getChars());
-        LOGW("storeSpecificId: %s", storeSpecificId->getChars());
+        // FIX: id / storeSpecificId can be null — getChars() on null crashed.
+        LOGW("id: %s", id ? id->getChars() : "(null)");
+        LOGW("storeSpecificId: %s", storeSpecificId ? storeSpecificId->getChars() : "(null)");
         LOGW("type: %i", type);
     }
     return old_ProductDefinition(instance, id, storeSpecificId, type, enabled, payouts);
