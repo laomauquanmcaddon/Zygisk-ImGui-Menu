@@ -8,6 +8,9 @@ apply from: file(rootProject.file('module.gradle'))
 
 android {
     compileSdkVersion rootProject.ext.targetSdkVersion
+    // Pin the NDK the CI workflow installs (android-actions/setup-android
+    // packages 'ndk;25.2.9519653') so local/CI builds are identical.
+    ndkVersion "25.2.9519653"
     defaultConfig {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion

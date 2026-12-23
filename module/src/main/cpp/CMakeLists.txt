@@ -60,6 +60,21 @@ find_library(egl EGL)
 find_library(android android)
 find_library(GLESV2_LIB GLESv2)
 find_library(LZ_LIB z)
+# Vulkan: libvulkan.so is only present in the NDK sysroot for API >= 24.
+# Linking plain "-lvulkan" with ANDROID_PLATFORM_LEVEL=23 (old minSdk 23)
+# failed in CI with: ld: error: unable to find library -lvulkan
+# Require API 24+ and resolve it through find_library so a misconfigured
+# platform fails at configure time with a readable message instead.
+if (${ANDROID_PLATFORM_LEVEL} LESS 24)
+    message(FATAL_ERROR "Vulkan needs ANDROID_PLATFORM_LEVEL >= 24 (currently ${ANDROID_PLATFORM_LEVEL}). "
+                        "Set minSdkVersion = 24 in the root build.gradle.")
+endif ()
+find_library(VULKAN_LIB vulkan)
+if (NOT VULKAN_LIB)
+    message(FATAL_ERROR "libvulkan not found for ANDROID_PLATFORM=${ANDROID_PLATFORM_LEVEL}. "
+                        "Install the NDK (see .github/workflows/build.yml) and use minSdkVersion >= 24.")
+endif ()
+message(STATUS "Vulkan library: ${VULKAN_LIB}")
 if (${ANDROID_PLATFORM_LEVEL} LESS 12)
     message(FATAL_ERROR "OpenGL 2 is not supported before API level 11 /
                       (currently using ${ANDROID_PLATFORM_LEVEL}).")
@@ -80,7 +95,7 @@ target_link_libraries(
         ${GLESV2_LIB}
         ${android}
         ${egl}
-        vulkan)
+        ${VULKAN_LIB})
 if (NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
     add_custom_command(TARGET ${MODULE_NAME} POST_BUILD
             COMMAND ${CMAKE_STRIP} --strip-all --remove-section=.comment "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/lib${MODULE_NAME}.so")

@@ -4,6 +4,6 @@ ext {
     moduleName = "zyCheats"
     moduleAuthor = "fedes1to"
     moduleDescription = "Zygisk ImGui Mod Menu"
-    moduleVersion = "v1.1-redmi12-android13-fix"
-    moduleVersionCode = 2
+    moduleVersion = "v1.2-vulkan-link-fix"
+    moduleVersionCode = 3
 }

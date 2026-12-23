@@ -11,3 +11,29 @@ Build verification:
 Not run in this environment because Android SDK/NDK environment variables are
 not configured here. Run the repository workflow or:
   ./gradlew :module:zipRelease
+
+================================================================
+Build fix 2 (2026-12-23): ld: error: unable to find library -lvulkan
+================================================================
+
+Cause: the root build.gradle set minSdkVersion = 23, so the native build
+used ANDROID_PLATFORM=android-23. libvulkan.so only exists in the NDK
+sysroot from API 24, so linking plain "-lvulkan" failed in GitHub
+Actions (arm64-v8a):
+
+  ld: error: unable to find library -lvulkan
+  clang++: error: linker command failed with exit code 1
+
+Fix (3 files):
+  1. build.gradle (root): minSdkVersion 23 -> 24.
+  2. module/src/main/cpp/CMakeLists.txt: require
+     ANDROID_PLATFORM_LEVEL >= 24, resolve Vulkan via
+     find_library(VULKAN_LIB vulkan) with a clear FATAL_ERROR if absent
+     (instead of a bare linker error), and link ${VULKAN_LIB}.
+  3. module/build.gradle: pin ndkVersion "25.2.9519653" (the NDK the
+     workflow installs) for reproducible CI/local builds.
+  module.gradle: version v1.2-vulkan-link-fix, versionCode 3.
+
+Android 13 devices (API 33) are unaffected by the minSdk bump.
+Re-run the workflow: Actions -> Build Zygisk ImGui Menu -> Run workflow.
+
