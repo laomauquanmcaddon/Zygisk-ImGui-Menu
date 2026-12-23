@@ -105,7 +105,10 @@ static uint32_t FindPresentQueueFamily() {
     if (g_vkPhysical == VK_NULL_HANDLE || g_vkSurface == VK_NULL_HANDLE)
         return g_vkQueueFamily;
     uint32_t count = 0;
-    if (vkGetPhysicalDeviceQueueFamilyProperties(g_vkPhysical, &count, nullptr) != VK_SUCCESS || count == 0)
+    // vkGetPhysicalDeviceQueueFamilyProperties returns void (not VkResult).
+    // The first call only queries the number of queue families.
+    vkGetPhysicalDeviceQueueFamilyProperties(g_vkPhysical, &count, nullptr);
+    if (count == 0)
         return g_vkQueueFamily;
     std::vector<VkQueueFamilyProperties> props(count);
     vkGetPhysicalDeviceQueueFamilyProperties(g_vkPhysical, &count, props.data());

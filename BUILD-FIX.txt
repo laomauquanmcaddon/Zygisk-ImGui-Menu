@@ -1,0 +1,13 @@
+Build fix (2026-12-23)
+
+File: module/src/main/cpp/vulkan_menu.h
+Function: FindPresentQueueFamily()
+
+The GitHub Actions build failed because vkGetPhysicalDeviceQueueFamilyProperties()
+returns void, but the code compared its return value with VK_SUCCESS. The call is
+now made as a void function, and the queue-family count is checked separately.
+
+Build verification:
+Not run in this environment because Android SDK/NDK environment variables are
+not configured here. Run the repository workflow or:
+  ./gradlew :module:zipRelease
